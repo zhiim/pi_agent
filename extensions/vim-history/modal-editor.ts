@@ -1,6 +1,5 @@
 import {
   CustomEditor,
-  type AppKeybinding,
   type KeybindingsManager,
 } from "@earendil-works/pi-coding-agent";
 import {
@@ -15,22 +14,6 @@ import {
 } from "@earendil-works/pi-tui";
 import { HistoryScrollAdapter } from "./history-scroll.ts";
 import { NormalKeys, type Mode } from "./mode.ts";
-
-const NORMAL_APP_ACTIONS: readonly AppKeybinding[] = [
-  "app.clear",
-  "app.suspend",
-  "app.model.select",
-  "app.model.cycleForward",
-  "app.model.cycleBackward",
-  "app.thinking.cycle",
-  "app.thinking.toggle",
-  "app.tools.expand",
-  "app.message.copy",
-  "app.session.new",
-  "app.session.tree",
-  "app.session.fork",
-  "app.session.resume",
-];
 
 export interface EditorCallbacks {
   styleModeLabel(mode: Mode, label: string): string;
@@ -50,7 +33,7 @@ export class VimHistoryEditor extends CustomEditor {
   constructor(
     tui: TUI,
     theme: EditorTheme,
-    private readonly appKeys: KeybindingsManager,
+    appKeys: KeybindingsManager,
     private readonly callbacks: EditorCallbacks,
   ) {
     super(tui, theme, appKeys);
@@ -111,6 +94,7 @@ export class VimHistoryEditor extends CustomEditor {
     }
     if (
       this.active &&
+      this.mode === "insert" &&
       matchesKey(data, "ctrl+c") &&
       this.callbacks.interruptIfRunning()
     )
@@ -172,12 +156,6 @@ export class VimHistoryEditor extends CustomEditor {
         this.scroll.bottom();
         break;
       case "ignore":
-        if (
-          NORMAL_APP_ACTIONS.some((action) =>
-            this.appKeys.matches(data, action),
-          )
-        )
-          super.handleInput(data);
         break;
     }
   }

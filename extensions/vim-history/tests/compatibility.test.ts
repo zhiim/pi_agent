@@ -85,7 +85,7 @@ test("regular mode retains original editing and interrupt behavior", () => {
   editor.dispose();
 });
 
-test("NORMAL preserves allowed app actions but not edit/send actions", () => {
+test("NORMAL blocks all app actions, including edit/send actions", () => {
   const { tui } = makeTui();
   const editor = new VimHistoryEditor(
     tui,
@@ -108,13 +108,13 @@ test("NORMAL preserves allowed app actions but not edit/send actions", () => {
   editor.handleInput("\x0c");
   editor.handleInput("\x07");
   editor.handleInput("\x1b\r");
-  assert.equal(models, 1);
+  assert.equal(models, 0);
   assert.equal(external, 0);
   assert.equal(send, 0);
   editor.dispose();
 });
 
-test("Ctrl+C interrupts in INSERT and NORMAL without clearing the draft or moving the cursor", () => {
+test("Ctrl+C interrupts only in INSERT without clearing the draft or moving the cursor", () => {
   for (const mode of ["insert", "normal"] as const) {
     const { tui } = makeTui();
     let aborts = 0,
@@ -139,7 +139,7 @@ test("Ctrl+C interrupts in INSERT and NORMAL without clearing the draft or movin
     for (const key of ["\x03", "\x1b[99;5u", "\x1b[99;5:2u"])
       editor.handleInput(key);
     editor.handleInput("\x1b[99;5:3u");
-    assert.equal(aborts, 3);
+    assert.equal(aborts, mode === "insert" ? 3 : 0);
     assert.equal(clears, 0);
     assert.equal(editor.getText(), "draft");
     assert.deepEqual(editor.getCursor(), cursor);
@@ -148,7 +148,7 @@ test("Ctrl+C interrupts in INSERT and NORMAL without clearing the draft or movin
   }
 });
 
-test("idle Ctrl+C still delegates to native clear/exit in either mode", () => {
+test("idle Ctrl+C delegates to native clear/exit only in INSERT", () => {
   for (const mode of ["insert", "normal"] as const) {
     const { tui } = makeTui();
     let clears = 0;
@@ -166,7 +166,7 @@ test("idle Ctrl+C still delegates to native clear/exit in either mode", () => {
     if (mode === "normal") editor.handleInput("\x1b");
     editor.handleInput("\x03");
     editor.handleInput("\x03");
-    assert.equal(clears, 2);
+    assert.equal(clears, mode === "insert" ? 2 : 0);
     assert.equal(editor.vimMode, mode);
     editor.dispose();
   }

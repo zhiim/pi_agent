@@ -120,7 +120,7 @@ test("bridge preparation does not revive a disposed editor", () => {
   tui.stop();
 });
 
-test("empty normal Ctrl+D does not exit, first Esc does not interrupt", () => {
+test("normal Esc interrupts, while first Esc only switches mode and Ctrl+D does not exit", () => {
   const { tui, editor } = setup();
   let interrupts = 0,
     exits = 0,
@@ -136,6 +136,7 @@ test("empty normal Ctrl+D does not exit, first Esc does not interrupt", () => {
   assert.equal(submits, 0);
   editor.handleInput("\x1b");
   assert.equal(interrupts, 1);
+  assert.equal(editor.vimMode, "normal");
   tui.stop();
   editor.dispose();
 });
