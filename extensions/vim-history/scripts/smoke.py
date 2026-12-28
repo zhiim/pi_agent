@@ -309,10 +309,15 @@ export default function(pi) {
             if mode == "normal":
                 send(b"\x1b")
                 send(b"k")
-                assert snapshot()["coloredNormal"]
+                scrolled = snapshot()
+                assert scrolled["coloredNormal"]
             text = bridge_selection(f"BRIDGE_{mode}\n中文 iG[[")
             pasted = snapshot()
-            assert pasted["coloredInsert"] and pasted["following"], pasted
+            assert pasted["coloredInsert"], pasted
+            if mode == "normal":
+                assert pasted["top"] == scrolled["top"] and not pasted["following"], pasted
+                send(b"\x1b")
+                send(b"Gi")
             assert pasted["draft"] == "draft" + text, pasted
             send(b"\x03")
         # Exercise a real agent run with only the local mock stream. Ctrl+C
@@ -327,21 +332,19 @@ export default function(pi) {
             send(b"unsent draft")
             if mode == "normal":
                 send(b"\x1b")
+                send(b"\x1b")
                 still_running = snapshot()
                 assert not still_running["idle"] and still_running["coloredNormal"], (
                     still_running
                 )
+                send(b"i")
             send(b"\x03")
             stopped = snapshot()
             assert (
                 stopped["idle"] and stopped["mockAborts"] == before["mockAborts"] + 1
             ), stopped
             assert "unsent draft" in "\n".join(stopped["screen"]), stopped
-            assert stopped["coloredInsert" if mode == "insert" else "coloredNormal"], (
-                stopped
-            )
-            if mode == "normal":
-                send(b"i")
+            assert stopped["coloredInsert"], stopped
             # When idle, the same key still follows the native clear path.
             send(b"\x03")
             cleared = snapshot()

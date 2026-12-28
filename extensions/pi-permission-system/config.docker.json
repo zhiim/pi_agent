@@ -1,5 +1,4 @@
 {
-  "yoloMode": false,
   "permission": {
     "*": "allow",
     "path": {

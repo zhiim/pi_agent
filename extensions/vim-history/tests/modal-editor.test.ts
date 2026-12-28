@@ -76,7 +76,25 @@ test("insert -> normal -> insert preserves draft and cursor, G follows bottom", 
   editor.dispose();
 });
 
-test("bridge preparation enters INSERT before native paste, preserving draft cursor and following output", () => {
+test("i and a preserve the history viewport when entering INSERT", () => {
+  const { tui, editor } = setup();
+  try {
+    for (const key of ["i", "a"]) {
+      editor.handleInput("\x1b");
+      editor.handleInput("k");
+      const top = tui.viewportTop;
+      editor.handleInput(key);
+      assert.equal(editor.vimMode, "insert");
+      assert.equal(tui.viewportTop, top);
+      assert.equal(tui.isFollowingOutput, false);
+    }
+  } finally {
+    tui.stop();
+    editor.dispose();
+  }
+});
+
+test("bridge preparation enters INSERT before native paste, preserving draft cursor and viewport", () => {
   const { tui, editor } = setup();
   try {
     editor.handleInput("draft");
@@ -95,7 +113,7 @@ test("bridge preparation enters INSERT before native paste, preserving draft cur
     editor.enterInsertMode();
     assert.equal(editor.vimMode, "insert");
     assert.deepEqual(editor.getCursor(), cursor);
-    assert.equal(tui.isFollowingOutput, true);
+    assert.equal(tui.isFollowingOutput, false);
     assert.equal(editor.getText(), "draft");
     const selection = "Path: /tmp/example.ts\nLines: 1-2\n\niG[[中文\nsecond line";
     editor.handleInput(`\x1b[200~${selection}\x1b[201~`);
@@ -120,7 +138,7 @@ test("bridge preparation does not revive a disposed editor", () => {
   tui.stop();
 });
 
-test("normal Esc interrupts, while first Esc only switches mode and Ctrl+D does not exit", () => {
+test("normal Esc is ignored, first Esc only switches mode and Ctrl+D does not exit", () => {
   const { tui, editor } = setup();
   let interrupts = 0,
     exits = 0,
@@ -135,7 +153,7 @@ test("normal Esc interrupts, while first Esc only switches mode and Ctrl+D does 
   assert.equal(exits, 0);
   assert.equal(submits, 0);
   editor.handleInput("\x1b");
-  assert.equal(interrupts, 1);
+  assert.equal(interrupts, 0);
   assert.equal(editor.vimMode, "normal");
   tui.stop();
   editor.dispose();

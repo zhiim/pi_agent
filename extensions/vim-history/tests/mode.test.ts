@@ -13,7 +13,7 @@ test("normal actions and uppercase G", () => {
     ["g", "ignore"],
     ["i", "insert"],
     ["a", "insert"],
-    ["\x1b", "escape"],
+    ["\x1b", "ignore"],
   ])
     assert.equal(keys.next(key!), action);
 });

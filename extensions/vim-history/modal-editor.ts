@@ -72,7 +72,6 @@ export class VimHistoryEditor extends CustomEditor {
 
   private changeMode(mode: Mode): void {
     this.mode = mode;
-    if (mode === "insert") this.scroll.bottom();
     this.tui.requestRender();
   }
 
@@ -136,9 +135,6 @@ export class VimHistoryEditor extends CustomEditor {
     switch (action) {
       case "insert":
         this.changeMode("insert");
-        break;
-      case "escape":
-        super.handleInput(data);
         break;
       case "up":
         this.scroll.line(-1);
